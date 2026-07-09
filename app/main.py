@@ -4,8 +4,9 @@ from pydantic import BaseModel, Field
 import logging
 from .config import get_settings, Settings
 
-# Sahi files se explicit dynamic objects ko import karein
-from .services import ai_service, router
+# Aapke folder structure ke mutabik sahi files se objects import ho rahe hain
+from .services.ai_service import ai_service
+from .services.router import router
 
 # Configure logging
 logging.basicConfig(level=logging.INFO)
