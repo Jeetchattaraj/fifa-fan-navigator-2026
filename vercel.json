@@ -28,8 +28,12 @@
       "dest": "app/main.py"
     },
     {
-      "src": "/(.*)",
-      "dest": "index.html"
+      "src": "/assets/(.*)",
+      "dest": "/assets/$1"
+    },
+    {
+      "src": "/((?!api|docs|openapi.json|assets).*)" ,
+      "dest": "/index.html"
     }
   ]
 }
