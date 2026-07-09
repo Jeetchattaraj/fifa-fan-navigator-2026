@@ -1,5 +1,7 @@
 # FIFA 2026 Smart Fan Navigator & Multimodal Assistant
 
+> **Live Demo:** [FIFA 2026 Smart Fan Navigator](https://fifa-fan-navigator-2026.vercel.app/)
+
 A complete, production-ready backend and frontend solution for the FIFA World Cup 2026 Hackathon. This platform provides automated crowd-routing simulations, multilingual AI assistance, and multimodal vision scanning for tickets and signboards.
 
 ## Architecture
