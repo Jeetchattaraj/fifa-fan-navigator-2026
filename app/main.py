@@ -5,8 +5,7 @@ import logging
 from .config import get_settings, Settings
 
 # Sahi files se explicit dynamic objects ko import karein
-from .services import ai_service
-from .router import router
+from .services import ai_service, router
 
 # Configure logging
 logging.basicConfig(level=logging.INFO)
@@ -133,5 +132,4 @@ async def vision_endpoint(request: ImageAnalysisRequest, settings: Settings = De
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, 
             detail="Internal server error during multimodal image analysis pipeline."
         )
-    
     
