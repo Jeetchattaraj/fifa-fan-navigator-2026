@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FIFA 2026 Smart Fan Navigator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+        }
+        .chat-bubble-user {
+            background-color: #2563eb;
+            color: white;
+            border-radius: 1rem 1rem 0 1rem;
+        }
+        .chat-bubble-ai {
+            background-color: #e5e7eb;
+            color: #1f2937;
+            border-radius: 1rem 1rem 1rem 0;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center p-4">
+    <header class="w-full max-w-4xl flex items-center justify-between py-6">
+        <h1 class="text-3xl font-bold text-gray-900 tracking-tight">
+            ⚽ FIFA 2026 <span class="text-blue-600">Fan Navigator</span>
+        </h1>
+        <div class="flex items-center space-x-4">
+            <select id="lang-select" class="p-2 rounded border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500" aria-label="Select Language">
+                <option value="en">English</option>
+                <option value="es">Español</option>
+                <option value="fr">Français</option>
+            </select>
+        </div>
+    </header>
+
+    <main class="w-full max-w-4xl grid grid-cols-1 md:grid-cols-2 gap-6 mt-4">
+        
+        <!-- Chat Assistant Section -->
+        <section class="bg-white p-6 rounded-2xl shadow-lg flex flex-col h-[500px]" aria-label="Chat Assistant">
+            <h2 class="text-xl font-semibold mb-4 text-gray-800">Multimodal Assistant</h2>
+            
+            <div id="chat-window" class="flex-1 overflow-y-auto mb-4 space-y-4 p-2 bg-gray-50 rounded border border-gray-100">
+                <div class="flex justify-start">
+                    <div class="chat-bubble-ai p-3 max-w-[80%] shadow-sm">
+                        Welcome! How can I assist you with your FIFA 2026 experience today?
+                    </div>
+                </div>
+            </div>
+
+            <form id="chat-form" class="flex space-x-2">
+                <input type="text" id="chat-input" class="flex-1 p-3 rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Ask something..." aria-label="Type your message" required>
+                <button type="submit" class="bg-blue-600 text-white px-5 py-3 rounded-xl font-medium hover:bg-blue-700 transition focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    Send
+                </button>
+            </form>
+        </section>
+
+        <div class="space-y-6">
+            <!-- Stadium Router Section -->
+            <section class="bg-white p-6 rounded-2xl shadow-lg" aria-label="Route Simulator">
+                <h2 class="text-xl font-semibold mb-4 text-gray-800">Stadium Router</h2>
+                <form id="route-form" class="space-y-4">
+                    <div>
+                        <label for="start-node" class="block text-sm font-medium text-gray-700">Current Location</label>
+                        <select id="start-node" class="mt-1 w-full p-2 border border-gray-300 rounded-lg">
+                            <option value="Gate A">Gate A</option>
+                            <option value="Gate B">Gate B</option>
+                            <option value="VIP Lounge">VIP Lounge</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="end-node" class="block text-sm font-medium text-gray-700">Destination</label>
+                        <select id="end-node" class="mt-1 w-full p-2 border border-gray-300 rounded-lg">
+                            <option value="Section 101">Section 101</option>
+                            <option value="Section 102">Section 102</option>
+                            <option value="Section 201">Section 201</option>
+                        </select>
+                    </div>
+                    <div class="flex items-center">
+                        <input type="checkbox" id="accessibility" class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded">
+                        <label for="accessibility" class="ml-2 block text-sm text-gray-900">Requires Accessible Route</label>
+                    </div>
+                    <button type="submit" class="w-full bg-green-600 text-white py-2 rounded-lg font-medium hover:bg-green-700 transition">Find Route</button>
+                </form>
+                <div id="route-result" class="mt-4 hidden p-4 bg-green-50 text-green-800 rounded-lg border border-green-200">
+                </div>
+            </section>
+
+            <!-- Vision Upload Section -->
+            <section class="bg-white p-6 rounded-2xl shadow-lg" aria-label="Ticket and Signboard Scanner">
+                <h2 class="text-xl font-semibold mb-4 text-gray-800">Ticket / Sign Scanner</h2>
+                <p class="text-sm text-gray-500 mb-4">Upload an image of your ticket or a stadium signboard for AI analysis.</p>
+                <input type="file" id="image-upload" accept="image/*" class="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100">
+                <div id="vision-result" class="mt-4 text-sm text-gray-700"></div>
+            </section>
+        </div>
+    </main>
+
+    <script>
+        const API_BASE = 'http://localhost:8000';
+
+        function appendMessage(text, isUser) {
+            const chatWindow = document.getElementById('chat-window');
+            const div = document.createElement('div');
+            div.className = `flex ${isUser ? 'justify-end' : 'justify-start'}`;
+            const bubble = document.createElement('div');
+            bubble.className = `p-3 max-w-[80%] shadow-sm ${isUser ? 'chat-bubble-user' : 'chat-bubble-ai'}`;
+            bubble.textContent = text;
+            div.appendChild(bubble);
+            chatWindow.appendChild(div);
+            chatWindow.scrollTop = chatWindow.scrollHeight;
+        }
+
+        document.getElementById('chat-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const input = document.getElementById('chat-input');
+            const lang = document.getElementById('lang-select').value;
+            const message = input.value.trim();
+            if(!message) return;
+
+            appendMessage(message, true);
+            input.value = '';
+
+            try {
+                const res = await fetch(`${API_BASE}/api/chat`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ message, language: lang })
+                });
+                if(res.ok) {
+                    const data = await res.json();
+                    appendMessage(data.response, false);
+                } else {
+                    appendMessage('Error: Failed to connect to server.', false);
+                }
+            } catch(err) {
+                appendMessage('Error: Server is offline.', false);
+            }
+        });
+
+        document.getElementById('route-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const start = document.getElementById('start-node').value;
+            const end = document.getElementById('end-node').value;
+            const acc = document.getElementById('accessibility').checked;
+            const resultDiv = document.getElementById('route-result');
+
+            try {
+                const res = await fetch(`${API_BASE}/api/route`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ start_location: start, end_location: end, accessibility_needs: acc })
+                });
+                
+                if(res.ok) {
+                    const data = await res.json();
+                    resultDiv.innerHTML = `<strong>Path:</strong> ${data.path.join(' ➔ ')} <br>
+                                           <strong>Est. Time:</strong> ${data.estimated_time_mins} mins <br>
+                                           <span class="text-xs">${data.description}</span>`;
+                    resultDiv.classList.remove('hidden');
+                } else {
+                    const err = await res.json();
+                    resultDiv.innerHTML = `<span class="text-red-600">${err.detail || 'Error calculating route.'}</span>`;
+                    resultDiv.classList.remove('hidden');
+                }
+            } catch(err) {
+                resultDiv.innerHTML = `<span class="text-red-600">Server offline.</span>`;
+                resultDiv.classList.remove('hidden');
+            }
+        });
+
+        document.getElementById('image-upload').addEventListener('change', async (e) => {
+            const file = e.target.files[0];
+            if(!file) return;
+
+            const reader = new FileReader();
+            const resultDiv = document.getElementById('vision-result');
+            resultDiv.innerHTML = 'Analyzing...';
+
+            reader.onload = async (event) => {
+                const base64_image = event.target.result;
+                try {
+                    const res = await fetch(`${API_BASE}/api/vision`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ base64_image })
+                    });
+                    if(res.ok) {
+                        const data = await res.json();
+                        resultDiv.innerHTML = `<strong>Analysis:</strong> ${data.analysis}`;
+                    } else {
+                        resultDiv.innerHTML = '<span class="text-red-600">Error analyzing image.</span>';
+                    }
+                } catch(err) {
+                    resultDiv.innerHTML = '<span class="text-red-600">Server offline.</span>';
+                }
+            };
+            reader.readAsDataURL(file);
+        });
+    </script>
+</body>
+</html>
