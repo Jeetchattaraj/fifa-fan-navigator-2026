@@ -3,7 +3,10 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 import logging
 from .config import get_settings, Settings
-from .services import ai_service, router
+
+# Sahi files se explicit dynamic objects ko import karein
+from .services import ai_service
+from .router import router
 
 # Configure logging
 logging.basicConfig(level=logging.INFO)
@@ -130,4 +133,5 @@ async def vision_endpoint(request: ImageAnalysisRequest, settings: Settings = De
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, 
             detail="Internal server error during multimodal image analysis pipeline."
         )
+    
     
